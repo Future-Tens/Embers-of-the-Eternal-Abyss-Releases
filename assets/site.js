@@ -37,10 +37,55 @@ async function loadLatestRelease() {
     }
 }
 
-// 捲動後導覽列加深
-window.addEventListener('scroll', () => {
-    const nav = document.querySelector('nav');
-    if (nav) nav.classList.toggle('bg-abyss-950/95', window.scrollY > 50);
-});
-
 loadLatestRelease();
+
+// 遊戲截圖輪播：左右按鈕、圓點、旁邊的說明清單都能切換；每 5 秒自動換下一張，滑鼠移上去或觸碰後暫停
+function setupGallery(root) {
+    const track = root.querySelector('[data-track]');
+    const slides = [...track.children];
+    const items = [...root.querySelectorAll('[data-list] li')];
+    const dotBox = root.querySelector('[data-dots]');
+    const dots = slides.map((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'gallery-dot';
+        dot.setAttribute('aria-label', `第 ${i + 1} 張`);
+        dot.addEventListener('click', () => { go(i); pause(); });
+        dotBox.appendChild(dot);
+        return dot;
+    });
+    let index = 0;
+    let timer = null;
+
+    function mark(i) {
+        index = i;
+        dots.forEach((d, j) => d.classList.toggle('active', j === i));
+        items.forEach((li, j) => li.classList.toggle('active', j === i));
+    }
+    function go(i) {
+        i = (i + slides.length) % slides.length;
+        track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' });
+        mark(i);
+    }
+    function play() {
+        clearInterval(timer);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            timer = setInterval(() => go(index + 1), 5000);
+    }
+    function pause() { clearInterval(timer); timer = null; }
+
+    root.querySelector('[data-prev]').addEventListener('click', () => { go(index - 1); pause(); });
+    root.querySelector('[data-next]').addEventListener('click', () => { go(index + 1); pause(); });
+    items.forEach((li, i) => li.querySelector('button').addEventListener('click', () => { go(i); pause(); }));
+    // 手機滑動：停下來時對齊目前那一張
+    track.addEventListener('scroll', () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== index) mark(i);
+    }, { passive: true });
+    track.addEventListener('touchstart', pause, { passive: true });
+    root.addEventListener('mouseenter', pause);
+    root.addEventListener('mouseleave', play);
+    mark(0);
+    play();
+}
+
+document.querySelectorAll('[data-gallery]').forEach(setupGallery);

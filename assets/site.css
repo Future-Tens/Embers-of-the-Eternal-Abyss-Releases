@@ -1,128 +1,206 @@
+/* 官網樣式：跟遊戲同一套像素美術 (tools/pixel32 的色盤與介面框)
+   像素圖一律放原生尺寸，以 image-rendering: pixelated 整數倍放大 */
+
+@font-face {
+    font-family: 'Cubic11';
+    src: url('fonts/Cubic_11.woff2') format('woff2');
+    font-display: swap;
+}
+
+:root {
+    --outline: #140c1c;
+    --bg: #1a1a33;      /* 標題畫面的夜空色，主視覺動畫可以無縫融入 */
+    --bg-deep: #120f24;
+    --panel: #2d2b50;
+    --edge: #4a4673;
+    --text: #e5d9b9;
+    --muted: #a29cc4;
+    --dim: #6f6b9c;
+    --gold: #e8c46a;
+    --jade: #6fe3a5;
+    --blood: #ff8f88;
+    --sky: #8fb8ff;
+}
+
+html { scroll-behavior: smooth; }
 body {
     font-family: 'Noto Sans TC', sans-serif;
-    background-color: #0b0812;
-    color: #e5e1ec;
+    background-color: var(--bg);
+    color: var(--text);
 }
-.font-serif { font-family: 'Noto Serif TC', serif; }
-.font-cinzel { font-family: 'Cinzel', serif; }
-
-.ember-glow { text-shadow: 0 0 18px rgba(111, 227, 165, 0.45); }
-
-/* 圖示呼吸燈 */
-@keyframes pulse-glow {
-    0%, 100% { filter: drop-shadow(0 0 10px rgba(111, 227, 165, 0.25)); transform: scale(1); }
-    50% { filter: drop-shadow(0 0 30px rgba(111, 227, 165, 0.55)); transform: scale(1.04); }
+.font-pixel, h1, h2, h3, h4, nav, .btn-px, .px-tag, figcaption, .job-label, .legacy-version {
+    font-family: 'Cubic11', 'Noto Sans TC', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.02em;
 }
-.animate-icon { animation: pulse-glow 4s ease-in-out infinite; }
+.font-serif { font-family: 'Cubic11', 'Noto Serif TC', serif; }
+.font-cinzel { font-family: 'Cubic11', 'Cinzel', serif; }
+
+.pixel, .pixel-frame, .btn-px, .px-tag, .feature-card, .job-card, .rule-card, .download-card, .new-card {
+    image-rendering: pixelated;
+}
+
+/* 文字的像素陰影 (描邊色往右下 3 px) */
+.px-shadow { text-shadow: 3px 3px 0 var(--outline); }
+.ember-glow { text-shadow: 3px 3px 0 var(--outline), 0 0 24px rgba(111, 227, 165, 0.35); }
+
+/* 區塊分隔：棋盤格的細帶 */
+.px-divider {
+    height: 6px;
+    background: conic-gradient(var(--edge) 25%, transparent 0 50%, var(--edge) 0 75%, transparent 0) 0 0 / 6px 6px;
+    opacity: 0.6;
+}
+.section-deep { background-color: var(--bg-deep); }
 
 .scrollbar-hide { scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-/* 主要按鈕 (同遊戲的 AccentButton) */
-.btn-accent {
-    background: #1f5c43;
-    border: 1px solid #6fe3a5;
-    color: #fff;
-    transition: background 0.2s, box-shadow 0.2s;
+/* ===== 介面框 (9-slice，素材 16×16，邊界 4 px，放大 3 倍) ===== */
+.pixel-frame {
+    border-style: solid;
+    border-width: 12px;
+    border-image: url('px/frames/panel.png') 4 fill / 12px stretch;
 }
-.btn-accent:hover { background: #26704f; box-shadow: 0 0 20px rgba(111, 227, 165, 0.3); }
+.feature-card, .job-card, .rule-card, .download-card, .new-card {
+    border-style: solid;
+    border-width: 12px;
+    border-image: url('px/frames/card.png') 4 fill / 12px stretch;
+    transition: transform 0.15s steps(2);
+}
+.rule-card, .download-card { border-image-source: url('px/frames/panel.png'); }
+.feature-card, .job-card, .download-card { padding: 0.75rem; }
+.rule-card { padding: 1rem; }
+.feature-card:hover, .job-card:hover, .download-card:hover, .new-card:hover { transform: translateY(-6px); }
 
-/* 遊戲截圖：手機外框 */
-.phone {
-    flex: 0 0 68%;
-    max-width: 280px;
-    margin: 0 auto;
-}
-@media (min-width: 768px) { .phone { flex: none; max-width: none; } }
-.phone img {
-    width: 100%;
-    border-radius: 1.5rem;
-    border: 3px solid #2c2140;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(111, 227, 165, 0.1);
-}
-.phone figcaption {
-    margin-top: 0.75rem;
+/* 按鈕：遊戲的 AccentButton / 一般按鈕 (底部較厚，邊界 上4 右4 下6 左4) */
+.btn-px {
+    display: inline-block;
+    border-style: solid;
+    border-width: 12px 12px 18px 12px;
+    border-image: url('px/frames/button_normal.png') 4 4 6 4 fill / 12px 12px 18px 12px stretch;
+    color: var(--text);
+    line-height: 1.2;
     text-align: center;
-    font-size: 0.85rem;
-    color: #a1a1aa;
+}
+.btn-px:hover { border-image-source: url('px/frames/button_hover.png'); }
+.btn-px:active { transform: translateY(3px); }
+.btn-px.accent { border-image-source: url('px/frames/accent_normal.png'); color: #fff; }
+.btn-px.accent:hover { border-image-source: url('px/frames/accent_hover.png'); }
+
+/* 金框小標籤 (素材 10×10，邊界 3 px) */
+.px-tag {
+    display: inline-block;
+    border-style: solid;
+    border-width: 9px;
+    border-image: url('px/frames/tag.png') 3 fill / 9px stretch;
+    padding: 0 0.15rem;
+    font-size: 12px;
+    line-height: 1;
 }
 
-/* 卡片 */
-.feature-card, .job-card, .rule-card, .download-card {
-    background: rgba(27, 20, 41, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 1.25rem;
-    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+/* ===== 遊戲截圖輪播 (截圖 720×1280) =====
+   寬度同時受畫面高度限制，筆電上也能完整看到一張；手機可以左右滑動 */
+.gallery-stage { width: min(100%, max(300px, min(450px, calc((100svh - 230px) * 0.5625)))); flex-shrink: 0; }
+.gallery-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border-style: solid;
+    border-width: 12px;
+    border-image: url('px/frames/panel.png') 4 fill / 12px stretch;
+    image-rendering: pixelated;
 }
-.feature-card, .job-card, .download-card { padding: 1.5rem; }
-.rule-card { padding: 1.75rem; }
-.feature-card:hover, .job-card:hover, .download-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(111, 227, 165, 0.45);
-    box-shadow: 0 10px 24px rgba(111, 227, 165, 0.08);
+.gallery-track img { flex: 0 0 100%; width: 100%; aspect-ratio: 720 / 1280; scroll-snap-align: center; image-rendering: auto; }
+.gallery-dot { width: 12px; height: 12px; background: var(--edge); box-shadow: 0 0 0 3px var(--outline); }
+.gallery-dot.active { background: var(--jade); }
+.gallery-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.gallery-list button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.4rem 0.6rem;
+    border-style: solid;
+    border-width: 12px;
+    border-image: url('px/frames/card.png') 4 fill / 12px stretch;
+    image-rendering: pixelated;
+    opacity: 0.6;
+    transition: opacity 0.15s steps(2);
 }
-.feature-card h3 { color: #fff; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; }
-.feature-card p, .rule-text { color: #a1a1aa; font-size: 0.9rem; line-height: 1.7; }
-.feature-icon { font-size: 2.2rem; height: 64px; display: flex; align-items: center; margin-bottom: 0.5rem; }
-.feature-art { width: 64px; height: 64px; object-fit: contain; margin-bottom: 0.5rem; }
+.gallery-list button:hover { opacity: 0.85; }
+.gallery-list li.active button { opacity: 1; border-image-source: url('px/frames/tag.png'); border-image-slice: 3 fill; }
+.g-title { display: block; font-family: 'Cubic11', 'Noto Sans TC', sans-serif; font-size: 24px; color: #fff; }
+.gallery-list li.active .g-title { color: var(--gold); }
+.g-desc { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+/* 手機：說明只顯示目前這一張 */
+@media (max-width: 1023px) {
+    .gallery-list li:not(.active) { display: none; }
+    .gallery-list button { opacity: 1; }
+}
+
+/* ===== 卡片內容 ===== */
+.feature-card h3, .new-card h3 { color: #fff; font-size: 24px; margin-bottom: 0.4rem; }
+.feature-card p, .rule-text, .new-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.75; }
+.feature-art { width: 64px; height: 64px; margin-bottom: 0.5rem; }
+
+.new-card { padding: 1rem; display: flex; flex-direction: column; }
+.new-art { display: flex; gap: 0.5rem; align-items: flex-end; height: 96px; margin-bottom: 0.75rem; }
+.new-art img { width: 96px; height: 96px; }
 
 .job-card { display: flex; flex-direction: column; height: 100%; }
-.job-card-special { border-color: rgba(232, 196, 106, 0.35); background: rgba(48, 38, 20, 0.35); }
-/* 職業立繪 (去背 PNG 轉 webp)，底部加一點光暈，像站在光柱前 */
-.job-portrait {
-    display: block;
-    height: 220px;
-    width: 100%;
-    object-fit: contain;
-    margin: 0 auto 1rem;
-    filter: drop-shadow(0 10px 18px rgba(111, 227, 165, 0.18));
-    transition: transform 0.25s;
-}
-.job-card:hover .job-portrait { transform: scale(1.04); }
-.job-card h3 { color: #e8c46a; font-weight: 700; font-size: 1.3rem; text-align: center; margin-bottom: 0.4rem; }
-.job-desc { color: #a1a1aa; font-size: 0.875rem; line-height: 1.7; margin-bottom: 1rem; flex-grow: 1; }
-.job-section { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.9rem; margin-top: 0.9rem; }
-.job-section p { color: #d4d4d8; font-size: 0.85rem; line-height: 1.6; }
-.job-label { display: block; color: #6fe3a5; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
-.job-label em { color: #8fb8ff; font-style: normal; margin-left: 0.3rem; }
+.job-card-special { border-image-source: url('px/frames/tag.png'); border-image-slice: 3 fill; }
+.job-portrait { display: block; width: 192px; height: 192px; margin: 0.25rem auto 0.75rem; transition: transform 0.15s steps(2); }
+.job-card:hover .job-portrait { transform: translateY(-6px); }
+.job-card h3 { color: var(--gold); font-size: 24px; text-align: center; margin-bottom: 0.5rem; }
+.job-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.7; margin-bottom: 0.75rem; flex-grow: 1; }
+.job-section { border-top: 3px solid var(--edge); padding-top: 0.75rem; margin-top: 0.75rem; }
+.job-section p { color: var(--text); font-size: 0.85rem; line-height: 1.65; }
+.job-label { display: block; color: var(--jade); font-size: 12px; margin-bottom: 0.35rem; }
+.job-label em { color: var(--sky); font-style: normal; margin-left: 0.3rem; }
+.tag-physical { color: var(--blood); }
+.tag-magic { color: var(--sky); }
+.tag-mixed { color: var(--gold); }
 
-.tag {
-    padding: 0.1rem 0.5rem;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    border-radius: 0.3rem;
-    border: 1px solid;
-}
-.tag-physical { color: #f8a5ab; background: rgba(224, 90, 100, 0.15); border-color: rgba(224, 90, 100, 0.3); }
-.tag-magic { color: #a5c4f8; background: rgba(90, 130, 224, 0.15); border-color: rgba(90, 130, 224, 0.3); }
-.tag-mixed { color: #e8c46a; background: rgba(232, 196, 106, 0.12); border-color: rgba(232, 196, 106, 0.3); }
+/* 導覽列：遊戲 HUD 的深色條 + 下緣描邊 */
+.px-nav { background: rgba(26, 26, 51, 0.94); border-bottom: 3px solid var(--edge); box-shadow: 0 3px 0 var(--outline); }
+.nav-link { font-size: 24px; color: var(--muted); }
+.nav-link:hover, .nav-current { color: var(--jade); }
 
-/* 更新日誌：Release 說明 (Markdown) */
-.release-body { color: #d4d4d8; line-height: 1.8; font-size: 0.95rem; }
-.release-body h2 { color: #fff; font-size: 1.3rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
-.release-body h3 { color: #e8c46a; font-size: 1.1rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+/* 職業小人走成一排 (下載區塊) */
+.march img { width: 96px; height: 96px; animation: bob 0.88s steps(2) infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.march img:nth-child(2) { animation-delay: 0.22s; }
+.march img:nth-child(3) { animation-delay: 0.44s; }
+.march img:nth-child(4) { animation-delay: 0.66s; }
+.march img:nth-child(5) { animation-delay: 0.11s; }
+@media (max-width: 480px) { .march img { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) {
+    .march img { animation: none; }
+    html { scroll-behavior: auto; }
+}
+
+/* ===== 更新日誌：Release 說明 (Markdown) ===== */
+.release-body { color: var(--text); line-height: 1.8; font-size: 0.95rem; }
+.release-body h2 { color: #fff; font-size: 24px; margin: 1.5rem 0 0.75rem; }
+.release-body h3 { color: var(--gold); font-size: 24px; margin: 1.5rem 0 0.5rem; }
 .release-body h2:first-child, .release-body h3:first-child { margin-top: 0; }
 .release-body p { margin: 0.6rem 0; }
-.release-body ul { list-style: disc; padding-left: 1.4rem; margin: 0.4rem 0; }
-.release-body ul ul { list-style: circle; }
+.release-body ul { list-style: square; padding-left: 1.4rem; margin: 0.4rem 0; }
 .release-body li { margin: 0.25rem 0; }
 .release-body strong { color: #fff; }
-.release-body code { background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
-.release-body a { color: #6fe3a5; text-decoration: underline; }
-.release-body hr { border-color: rgba(255, 255, 255, 0.1); margin: 1.5rem 0; }
+.release-body code { background: var(--outline); padding: 0.1rem 0.35rem; font-size: 0.85em; }
+.release-body a { color: var(--jade); text-decoration: underline; }
+.release-body hr { border: 0; border-top: 3px solid var(--edge); margin: 1.5rem 0; }
 
 /* 前作 (Discord TRPG 版) 的更新日誌：比手機版的紀錄淡一些 */
-.legacy-log .rule-card { background: rgba(20, 16, 30, 0.5); }
+.legacy-log .rule-card { opacity: 0.85; }
 .legacy-header { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.25rem; }
-.legacy-version { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: #c9c3d6; }
-.legacy-date { margin-left: auto; font-size: 0.85rem; color: #71717a; }
-.legacy-tagline { font-size: 0.9rem; font-style: italic; color: #a1a1aa; margin-bottom: 1rem; }
+.legacy-version { font-size: 24px; color: var(--muted); }
+.legacy-date { margin-left: auto; font-size: 0.85rem; color: var(--dim); }
+.legacy-tagline { font-size: 0.9rem; font-style: italic; color: var(--muted); margin-bottom: 1rem; }
 .legacy-log .release-body { font-size: 0.9rem; }
 .legacy-box {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 0.6rem;
+    background: var(--outline);
+    border: 3px solid var(--panel);
     padding: 0.75rem 1rem;
     margin: 0.6rem 0;
     font-family: ui-monospace, monospace;
